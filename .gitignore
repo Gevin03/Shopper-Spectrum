@@ -1,0 +1,10 @@
+# Over GitHub's 100 MB limit; rebuilt by train_pipeline.py
+artifacts/item_similarity_df.pkl
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.streamlit/secrets.toml
+desktop.ini
