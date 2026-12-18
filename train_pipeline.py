@@ -1,3 +1,5 @@
+import gzip
+import json
 import os
 import pickle
 import pandas as pd
@@ -6,6 +8,37 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.metrics.pairwise import cosine_similarity
+
+
+def build_compact_recommendations(item_sim_df: pd.DataFrame) -> dict:
+    """Build precomputed top-20 neighbors and similarity bucket counts."""
+    products = sorted(item_sim_df.index.tolist())
+    mat = item_sim_df.loc[products, products].to_numpy(dtype=np.float32)
+    recs = {}
+    for i in range(len(products)):
+        row = mat[i].copy()
+        row[i] = -np.inf
+        valid = np.delete(row, i)
+        strong = int(np.sum(valid >= 0.5))
+        some = int(np.sum((valid > 0.0) & (valid < 0.5)))
+        none_ = int(np.sum(valid <= 0.0))
+
+        top_indices = np.argpartition(row, -20)[-20:]
+        top_indices = top_indices[np.argsort(row[top_indices])[::-1]]
+        recs[str(i)] = {
+            "top20": [[int(j), round(float(row[j]), 4)] for j in top_indices],
+            "counts": [strong, some, none_],
+        }
+    return {"products": products, "recs": recs}
+
+
+def save_compact_recommendations(
+    item_sim_df: pd.DataFrame, out_path: str = "artifacts/item_recommendations.json.gz"
+) -> None:
+    """Save precomputed top-20 neighbors and similarity bucket counts in a compact gzipped JSON."""
+    payload = build_compact_recommendations(item_sim_df)
+    with gzip.open(out_path, "wt", encoding="utf-8", compresslevel=9) as f:
+        json.dump(payload, f, separators=(",", ":"))
 
 def run_pipeline(csv_path="online_retail.csv"):
     os.makedirs("artifacts", exist_ok=True)
@@ -66,6 +99,7 @@ def run_pipeline(csv_path="online_retail.csv"):
         pickle.dump(cluster_label_map, f)
     with open("artifacts/item_similarity_df.pkl", "wb") as f:
         pickle.dump(item_sim_df, f)
+    save_compact_recommendations(item_sim_df, "artifacts/item_recommendations.json.gz")
     rfm.to_csv("artifacts/rfm_segmented.csv", index=False)
     print("Done! Run `streamlit run app.py` to launch the app.")
 

@@ -1,5 +1,8 @@
+import gzip
 import hashlib
 import html
+import json
+import os
 import pickle
 
 import numpy as np
@@ -336,18 +339,59 @@ def render_rfm_3d(rfm: pd.DataFrame, auto_rotate: bool, log_scale: bool, height:
 
 
 # ---------- data ----------
+def get_product_recommendations(item_recs: dict, product: str) -> tuple[pd.Series, int, int, int]:
+    """Return top-20 neighbor similarity scores and bucket counts for a product."""
+    products = item_recs["products"]
+    idx = item_recs["prod_to_idx"][product]
+    entry = item_recs["recs"][str(idx)]
+    top20_items = entry["top20"]
+    top20 = pd.Series(
+        [score for _, score in top20_items],
+        index=[products[neighbor_idx] for neighbor_idx, _ in top20_items],
+    )
+    strong, some, none_ = entry["counts"]
+    return top20, strong, some, none_
+
+
 @st.cache_resource
 def load_artifacts():
+    required_files = [
+        "artifacts/rfm_kmeans_model.pkl",
+        "artifacts/rfm_scaler.pkl",
+        "artifacts/cluster_label_map.pkl",
+        "artifacts/rfm_segmented.csv",
+    ]
+    has_recs = os.path.exists("artifacts/item_recommendations.json.gz") or os.path.exists(
+        "artifacts/item_similarity_df.pkl"
+    )
+    if (not all(os.path.exists(p) for p in required_files) or not has_recs) and os.path.exists(
+        "online_retail.csv"
+    ):
+        from train_pipeline import run_pipeline
+
+        with st.spinner("Building model artifacts from online_retail.csv..."):
+            run_pipeline("online_retail.csv")
+
     with open("artifacts/rfm_kmeans_model.pkl", "rb") as f:
         kmeans = pickle.load(f)
     with open("artifacts/rfm_scaler.pkl", "rb") as f:
         scaler = pickle.load(f)
     with open("artifacts/cluster_label_map.pkl", "rb") as f:
         label_map = pickle.load(f)
-    with open("artifacts/item_similarity_df.pkl", "rb") as f:
-        sim_df = pickle.load(f)
+
+    if os.path.exists("artifacts/item_recommendations.json.gz"):
+        with gzip.open("artifacts/item_recommendations.json.gz", "rt", encoding="utf-8") as f:
+            item_recs = json.load(f)
+    else:
+        from train_pipeline import build_compact_recommendations
+
+        with open("artifacts/item_similarity_df.pkl", "rb") as f:
+            sim_df = pickle.load(f)
+        item_recs = build_compact_recommendations(sim_df)
+    item_recs["prod_to_idx"] = {p: i for i, p in enumerate(item_recs["products"])}
+
     rfm_df = pd.read_csv("artifacts/rfm_segmented.csv")
-    return kmeans, scaler, label_map, sim_df, rfm_df
+    return kmeans, scaler, label_map, item_recs, rfm_df
 
 
 @st.cache_data
@@ -357,7 +401,7 @@ def compute_silhouette(_scaler, rfm: pd.DataFrame) -> float:
 
 
 try:
-    kmeans, scaler, label_map, item_sim_df, rfm_df = load_artifacts()
+    kmeans, scaler, label_map, item_recs, rfm_df = load_artifacts()
     artifacts_loaded = True
 except Exception as e:
     artifacts_loaded = False
@@ -420,7 +464,7 @@ if page == "Home & EDA Overview" and artifacts_loaded:
     sil = compute_silhouette(scaler, rfm_df)
     c1, c2, c3, c4 = st.columns(4, gap="small")
     c1.markdown(kpi("Customers", f"{len(rfm_df):,}"), unsafe_allow_html=True)
-    c2.markdown(kpi("Catalog products", f"{item_sim_df.shape[0]:,}"), unsafe_allow_html=True)
+    c2.markdown(kpi("Catalog products", f"{len(item_recs['products']):,}"), unsafe_allow_html=True)
     c3.markdown(kpi("Total revenue", f"£{rfm_df['Monetary'].sum():,.0f}"), unsafe_allow_html=True)
     c4.markdown(kpi("Silhouette, K=4", f"{sil:.3f}", "cluster separation, -1 to 1"), unsafe_allow_html=True)
     st.write("")
@@ -522,14 +566,14 @@ elif page == "Product Recommendation" and artifacts_loaded:
         unsafe_allow_html=True,
     )
 
-    product_list = sorted(item_sim_df.index.tolist())
+    product_list = item_recs["products"]
     default_idx = (
         product_list.index("GREEN VINTAGE SPOT BEAKER") if "GREEN VINTAGE SPOT BEAKER" in product_list else 0
     )
     selected_product = st.selectbox("Product", options=product_list, index=default_idx)
 
-    col_sims = item_sim_df[selected_product].drop(labels=[selected_product], errors="ignore")
-    scores = col_sims.sort_values(ascending=False).iloc[:5]
+    top20, strong, some, none_ = get_product_recommendations(item_recs, selected_product)
+    scores = top20.iloc[:5]
 
     main, side = st.columns([2.3, 1], gap="small")
     with main:
@@ -553,10 +597,6 @@ elif page == "Product Recommendation" and artifacts_loaded:
             unsafe_allow_html=True,
         )
     with side:
-        strong = int((col_sims >= 0.5).sum())
-        some = int(((col_sims > 0) & (col_sims < 0.5)).sum())
-        none_ = int((col_sims <= 0).sum())
-        top20 = col_sims.sort_values(ascending=False).iloc[:20]
         st.markdown(
             f"""
             <div class="panel" style="padding:1.05rem 1.1rem;">
