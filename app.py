@@ -21,7 +21,7 @@ st.set_page_config(
     page_title="Shopper Spectrum | Retail Intelligence",
     page_icon="▦",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 BG, PANEL, PANEL_2 = "#0a0a0b", "#141417", "#1b1b20"
@@ -51,14 +51,14 @@ header[data-testid="stHeader"] {{ background: {BG}; }}
 
 /* ---------- top bar ---------- */
 .topbar {{
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.2rem;
     border-bottom: 1px solid {LINE}; padding: 0 0 0.9rem 0; margin-bottom: 1.6rem;
     color: {TEXT}; font-size: 0.92rem;
 }}
-.crumbs {{ display: flex; align-items: center; gap: 0.7rem; }}
+.crumbs {{ display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }}
 .crumbs .sep {{ color: {FAINT}; }}
 .crumbs .item {{ display: inline-flex; align-items: center; gap: 0.5rem; }}
-.topbar .meta {{ color: {MUTED}; font-size: 0.85rem; display: flex; gap: 1.4rem; }}
+.topbar .meta {{ color: {MUTED}; font-size: 0.85rem; display: flex; gap: 1.4rem; flex-wrap: wrap; }}
 .dot {{ display: inline-block; width: 7px; height: 7px; background: {MINT}; margin-right: 0.45rem; }}
 
 /* ---------- sidebar brand + nav ---------- */
@@ -82,14 +82,14 @@ header[data-testid="stHeader"] {{ background: {BG}; }}
              border-top: 1px solid {LINE}; padding-top: 0.9rem; }}
 
 /* ---------- page heading ---------- */
-.page-title {{ font-size: 1.7rem; font-weight: 400; color: {TEXT}; margin: 0 0 0.35rem 0; }}
-.page-desc {{ color: {MUTED}; font-size: 0.98rem; margin-bottom: 1.6rem; max-width: 820px; }}
+.page-title {{ font-size: clamp(1.35rem, 2.5vw, 1.7rem); font-weight: 400; color: {TEXT}; margin: 0 0 0.35rem 0; }}
+.page-desc {{ color: {MUTED}; font-size: clamp(0.9rem, 1.3vw, 0.98rem); margin-bottom: 1.6rem; max-width: 820px; line-height: 1.5; }}
 
 /* ---------- KPI tiles ---------- */
 .kpi {{ background: {PANEL}; padding: 1rem 1.1rem 1.05rem 1.1rem; height: 100%; }}
 .kpi .lbl {{ display: flex; align-items: center; gap: 0.5rem; color: {MUTED}; font-size: 0.86rem; }}
 .kpi .lbl span {{ border-bottom: 1px dotted {FAINT}; }}
-.kpi .val {{ color: {TEXT}; font-size: 2.05rem; font-weight: 400; margin-top: 0.35rem; line-height: 1.15; }}
+.kpi .val {{ color: {TEXT}; font-size: clamp(1.45rem, 2.3vw, 2.05rem); font-weight: 400; margin-top: 0.35rem; line-height: 1.15; }}
 .kpi .sub {{ color: {MUTED}; font-size: 0.8rem; margin-top: 0.3rem; }}
 
 /* ---------- cards (keyed Streamlit containers) ---------- */
@@ -98,24 +98,25 @@ header[data-testid="stHeader"] {{ background: {BG}; }}
 .card-desc {{ color: {MUTED}; font-size: 0.88rem; line-height: 1.55; margin-top: 0.2rem; }}
 
 /* ---------- tables ---------- */
-table.grid {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.4rem; }}
+.table-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+table.grid {{ width: 100%; min-width: 480px; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.4rem; }}
 table.grid th {{ background: {PANEL_2}; color: {TEXT}; font-weight: 400; text-align: left;
-                padding: 0.6rem 0.8rem; border: 1px solid {LINE}; }}
-table.grid td {{ padding: 0.6rem 0.8rem; border: 1px solid {LINE}; color: {TEXT}; }}
+                padding: 0.6rem 0.8rem; border: 1px solid {LINE}; white-space: nowrap; }}
+table.grid td {{ padding: 0.6rem 0.8rem; border: 1px solid {LINE}; color: {TEXT}; white-space: nowrap; }}
 table.grid .num {{ text-align: right; font-variant-numeric: tabular-nums; }}
 table.grid .muted {{ color: {MUTED}; }}
 .sq {{ display: inline-block; width: 9px; height: 9px; margin-right: 0.55rem; }}
 
 /* ---------- result list (recommendations) ---------- */
 .panel {{ border: 1px solid {LINE}; background: {BG}; }}
-.panel-head {{ display: flex; align-items: center; justify-content: space-between;
-              padding: 1rem 1.1rem; font-size: 1.2rem; color: {TEXT}; }}
-.panel-head .q {{ display: flex; align-items: center; gap: 0.8rem; }}
-.panel-head .tools {{ color: {MUTED}; font-size: 0.88rem; display: flex; gap: 1.6rem; }}
+.panel-head {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem;
+              padding: 1rem 1.1rem; font-size: clamp(1rem, 1.5vw, 1.2rem); color: {TEXT}; }}
+.panel-head .q {{ display: flex; align-items: center; gap: 0.8rem; min-width: 0; overflow-wrap: anywhere; }}
+.panel-head .tools {{ color: {MUTED}; font-size: 0.88rem; display: flex; gap: 1.2rem; flex-wrap: wrap; }}
 .row {{ display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
        margin: 0 0.5rem; padding: 0.85rem 0.6rem; border-top: 1px solid {LINE}; font-size: 0.95rem; }}
 .row .f {{ color: {FAINT}; margin-right: 0.55rem; }}
-.row .v {{ color: {TEXT}; margin-right: 1.3rem; }}
+.row .v {{ color: {TEXT}; margin-right: 1.3rem; overflow-wrap: anywhere; }}
 .row .score {{ color: {MUTED}; font-variant-numeric: tabular-nums; white-space: nowrap; }}
 .bar {{ display: inline-block; height: 3px; background: {MINT}; vertical-align: middle; margin-left: 0.7rem; }}
 .panel-foot {{ border-top: 1px solid {LINE}; margin: 0 0.5rem; padding: 0.9rem 0.6rem; color: {MUTED}; font-size: 0.88rem; }}
@@ -131,7 +132,7 @@ table.grid .muted {{ color: {MUTED}; }}
 /* ---------- segment result ---------- */
 .verdict {{ border: 1px solid {LINE}; background: {PANEL}; padding: 1.3rem 1.4rem; margin: 1.2rem 0 0.8rem 0; }}
 .verdict .k {{ color: {MUTED}; font-size: 0.86rem; display: flex; align-items: center; gap: 0.5rem; }}
-.verdict .t {{ color: {TEXT}; font-size: 1.9rem; font-weight: 400; margin: 0.35rem 0 0.4rem 0; }}
+.verdict .t {{ color: {TEXT}; font-size: clamp(1.4rem, 2.8vw, 1.9rem); font-weight: 400; margin: 0.35rem 0 0.4rem 0; }}
 .verdict .d {{ color: {MUTED}; font-size: 0.95rem; line-height: 1.55; max-width: 780px; }}
 
 /* ---------- main-area widgets ---------- */
@@ -141,6 +142,21 @@ table.grid .muted {{ color: {MUTED}; }}
 [data-testid="stMain"] .stButton button[kind="primary"]:hover {{ background: #ffffff; border-color: #ffffff; }}
 [data-testid="stWidgetLabel"] p {{ color: {MUTED}; font-size: 0.86rem; }}
 .mono {{ font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.88em; }}
+
+/* ---------- tablet & mobile responsiveness ---------- */
+@media (max-width: 900px) {{
+    .stMainBlockContainer {{ padding-left: 1.25rem; padding-right: 1.25rem; padding-top: 0.9rem; }}
+    .topbar {{ margin-bottom: 1.1rem; }}
+    .page-desc {{ margin-bottom: 1.2rem; }}
+}}
+@media (max-width: 640px) {{
+    .stMainBlockContainer {{ padding-left: 0.85rem; padding-right: 0.85rem; padding-top: 0.7rem; }}
+    [class*="st-key-card"] {{ padding: 0.9rem 0.85rem 0.5rem 0.85rem; }}
+    .row {{ flex-direction: column; align-items: flex-start; gap: 0.35rem; margin: 0 0.35rem; padding: 0.75rem 0.45rem; }}
+    .row .v {{ margin-right: 0; }}
+    .verdict {{ padding: 1rem 1rem; }}
+    [data-testid="stIFrame"] iframe {{ max-height: 62vh; }}
+}}
 </style>
 """,
     unsafe_allow_html=True,
@@ -270,7 +286,7 @@ def render_rfm_3d(rfm: pd.DataFrame, auto_rotate: bool, log_scale: bool, height:
     fig.update_layout(
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
-        height=height,
+        autosize=True,
         margin=dict(l=0, r=0, t=0, b=0),
         font=dict(family="Inter, sans-serif", color=MUTED),
         hoverlabel=dict(bgcolor=PANEL_2, bordercolor=LINE, font=dict(color=TEXT, family="Inter, sans-serif")),
@@ -316,6 +332,7 @@ def render_rfm_3d(rfm: pd.DataFrame, auto_rotate: bool, log_scale: bool, height:
     }
     ['mousedown', 'wheel', 'touchstart'].forEach(function (ev) { gd.addEventListener(ev, hold, { passive: true }); });
     gd.addEventListener('mousemove', function (ev) { if (ev.buttons) hold(); });
+    window.addEventListener('resize', function () { Plotly.Plots.resize(gd); });
     function tick(t) {
       if (!paused && t - last > 33) {
         last = t; a += 0.0045;
@@ -331,7 +348,7 @@ def render_rfm_3d(rfm: pd.DataFrame, auto_rotate: bool, log_scale: bool, height:
 """ % ("true" if auto_rotate else "false")
     page_html = (
         "<link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap' rel='stylesheet'>"
-        "<style>html,body{margin:0;background:transparent;overflow:hidden;font-family:Inter,sans-serif}</style>"
+        "<style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:Inter,sans-serif}#rfm3d{width:100%;height:100%;}</style>"
         + chart
         + script
     )
@@ -462,11 +479,11 @@ if page == "Home & EDA Overview" and artifacts_loaded:
     )
 
     sil = compute_silhouette(scaler, rfm_df)
-    c1, c2, c3, c4 = st.columns(4, gap="small")
-    c1.markdown(kpi("Customers", f"{len(rfm_df):,}"), unsafe_allow_html=True)
-    c2.markdown(kpi("Catalog products", f"{len(item_recs['products']):,}"), unsafe_allow_html=True)
-    c3.markdown(kpi("Total revenue", f"£{rfm_df['Monetary'].sum():,.0f}"), unsafe_allow_html=True)
-    c4.markdown(kpi("Silhouette, K=4", f"{sil:.3f}", "cluster separation, -1 to 1"), unsafe_allow_html=True)
+    with st.grid(4, min_column_width=170, gap="small"):
+        st.markdown(kpi("Customers", f"{len(rfm_df):,}"), unsafe_allow_html=True)
+        st.markdown(kpi("Catalog products", f"{len(item_recs['products']):,}"), unsafe_allow_html=True)
+        st.markdown(kpi("Total revenue", f"£{rfm_df['Monetary'].sum():,.0f}"), unsafe_allow_html=True)
+        st.markdown(kpi("Silhouette, K=4", f"{sil:.3f}", "cluster separation, -1 to 1"), unsafe_allow_html=True)
     st.write("")
 
     seg = (
@@ -489,8 +506,7 @@ if page == "Home & EDA Overview" and artifacts_loaded:
     largest = seg.loc[seg["Customers"].idxmax()]
     top_rev = seg.loc[seg["RevShare"].idxmax()]
 
-    a, b = st.columns(2, gap="small")
-    with a:
+    with st.grid(2, min_column_width=320, gap="small"):
         with st.container(key="card_sizes"):
             card_header(
                 "How customers split",
@@ -508,7 +524,6 @@ if page == "Home & EDA Overview" and artifacts_loaded:
             fig.update_yaxes(autorange="reversed", showgrid=False)
             fig.update_xaxes(showgrid=False, showticklabels=False)
             st.plotly_chart(style_fig(fig, 260), width="stretch", config={"displayModeBar": False})
-    with b:
         with st.container(key="card_revenue"):
             card_header(
                 "Where the revenue comes from",
@@ -528,15 +543,21 @@ if page == "Home & EDA Overview" and artifacts_loaded:
 
     st.write("")
     with st.container(key="card_3d"):
-        head, t1, t2 = st.columns([3.2, 0.7, 0.7], vertical_alignment="center")
+        head, controls = st.columns([2.6, 1], vertical_alignment="center")
         with head:
             card_header(
                 "RFM clusters in 3D",
                 f"All {len(rfm_df):,} customers by recency, orders and spend. Drag to rotate, scroll to zoom, "
                 "click a segment in the legend to hide it. Diamonds mark each segment's median customer.",
             )
-        auto_rotate = t1.toggle("Auto-rotate", value=True)
-        log_scale = t2.toggle("Log scale", value=True, help="Orders and spend are very skewed; log scale spreads the clusters out.")
+        with controls:
+            with st.container(horizontal=True, horizontal_alignment="right"):
+                auto_rotate = st.toggle("Auto-rotate", value=True)
+                log_scale = st.toggle(
+                    "Log scale",
+                    value=True,
+                    help="Orders and spend are very skewed; log scale spreads the clusters out.",
+                )
         render_rfm_3d(rfm_df, auto_rotate, log_scale)
 
     st.write("")
@@ -551,9 +572,9 @@ if page == "Home & EDA Overview" and artifacts_loaded:
             for r in seg.itertuples()
         )
         st.markdown(
-            "<table class='grid'><tr><th>Segment</th><th class='num'>Customers</th>"
+            "<div class='table-wrap'><table class='grid'><tr><th>Segment</th><th class='num'>Customers</th>"
             "<th class='num'>Recency</th><th class='num'>Orders</th><th class='num'>Avg spend</th></tr>"
-            f"{rows}</table><div style='height:0.8rem'></div>",
+            f"{rows}</table></div><div style='height:0.8rem'></div>",
             unsafe_allow_html=True,
         )
 
@@ -634,12 +655,9 @@ elif page == "Customer Segmentation" and artifacts_loaded:
         unsafe_allow_html=True,
     )
 
-    c1, c2, c3 = st.columns(3, gap="small")
-    with c1:
+    with st.grid(3, min_column_width=210, gap="small"):
         recency = st.number_input("Recency, days since last purchase", min_value=0, max_value=1000, value=325, step=1)
-    with c2:
         frequency = st.number_input("Frequency, number of purchases", min_value=1, max_value=500, value=1, step=1)
-    with c3:
         monetary = st.number_input("Monetary, total spend in £", min_value=0.0, max_value=500000.0, value=765.00, step=10.0)
 
     if st.button("Predict segment", type="primary"):
@@ -667,7 +685,7 @@ elif page == "Customer Segmentation" and artifacts_loaded:
         )
 
         avg = rfm_df[rfm_df["Segment"] == segment][["Recency", "Frequency", "Monetary"]].mean()
-        k1, k2, k3 = st.columns(3, gap="small")
-        k1.markdown(kpi("Recency", f"{recency:,} d", f"segment average {avg['Recency']:,.0f} d"), unsafe_allow_html=True)
-        k2.markdown(kpi("Frequency", f"{frequency:,}", f"segment average {avg['Frequency']:,.1f}"), unsafe_allow_html=True)
-        k3.markdown(kpi("Monetary", f"£{monetary:,.0f}", f"segment average £{avg['Monetary']:,.0f}"), unsafe_allow_html=True)
+        with st.grid(3, min_column_width=170, gap="small"):
+            st.markdown(kpi("Recency", f"{recency:,} d", f"segment average {avg['Recency']:,.0f} d"), unsafe_allow_html=True)
+            st.markdown(kpi("Frequency", f"{frequency:,}", f"segment average {avg['Frequency']:,.1f}"), unsafe_allow_html=True)
+            st.markdown(kpi("Monetary", f"£{monetary:,.0f}", f"segment average £{avg['Monetary']:,.0f}"), unsafe_allow_html=True)
